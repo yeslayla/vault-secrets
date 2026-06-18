@@ -183,6 +183,16 @@ in {
         '';
       };
 
+      vaultPackage = mkOption {
+        type = types.package;
+        default = pkgs.vault;
+        description = ''
+          Vault-compatible CLI package to use. Set to
+          <literal>pkgs.openbao</literal> to use the
+          <literal>bao</literal> CLI with OpenBao.
+        '';
+      };
+
       vaultAddress = mkOption {
         type = with types; str;
         default = "https://127.0.0.1:8200";

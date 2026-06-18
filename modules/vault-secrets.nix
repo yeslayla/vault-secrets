@@ -13,7 +13,7 @@ in
   config = {
     systemd.services = mkMerge ([(flip mapAttrs' cfg.secrets (
       name: scfg: nameValuePair "${name}-secrets" {
-        path = with pkgs; [ coreutils getent jq vault ];
+        path = with pkgs; [ coreutils getent jq cfg.vaultPackage ];
 
         partOf = map (n: "${n}.service") scfg.services;
         wantedBy = optional (scfg.services == []) "multi-user.target" ;
@@ -22,7 +22,10 @@ in
         requires = [ "network-online.target" ];
         after = [ "network-online.target" ];
 
-        environment.VAULT_ADDR = cfg.vaultAddress;
+        environment = {
+          VAULT_ADDR = cfg.vaultAddress;
+          VAULT_BIN = "${lib.getExe cfg.vaultPackage}";
+        };
 
         script = import ./script.nix { inherit cfg scfg lib name; };
 

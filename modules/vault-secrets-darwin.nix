@@ -13,8 +13,9 @@ in
   config = {
     launchd.daemons = mkMerge ([(flip mapAttrs' cfg.secrets (
       name: scfg: nameValuePair "${name}-secrets" {
-        path = with pkgs; [ getent jq vault coreutils bash ];
+        path = with pkgs; [ getent jq cfg.vaultPackage coreutils bash ];
         environment.VAULT_ADDR = cfg.vaultAddress;
+        environment.VAULT_BIN = "${lib.getExe cfg.vaultPackage}";
         # Needed to store vault token
         environment.HOME = "/var/root";
 

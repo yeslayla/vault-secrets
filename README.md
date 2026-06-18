@@ -100,6 +100,9 @@ just the ones we use more often:
   of the secret, if you want to have two servers with the same secret/service
   name, you will have a clash in the AppRole name. Use this setting to prefix
   the AppRole with the server name.
+* `vaultPackage` lets you swap the Vault CLI for a compatible alternative.
+  Defaults to `pkgs.vault`. Set to `pkgs.openbao` to use the `bao` CLI with
+  OpenBao instead.
 
 ## Scripts
 

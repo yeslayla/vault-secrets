@@ -106,6 +106,7 @@
         lib.concatMapStringsSep "\n" pushApproleEnv allApproleParams;
     in writeShellScriptBin "vault-push-approle-envs" ''
       set -euo pipefail
+      export VAULT_BIN="${lib.getExe vault}"
       export PATH=$PATH''${PATH:+':'}'${lib.makeBinPath [ jq vault bash coreutils openssh ]}'
       ${pushAllApproleEnvs}
     '';

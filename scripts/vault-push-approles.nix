@@ -98,8 +98,8 @@
           approle = renderApprole params;
           policy = renderPolicy params;
           vaultWrite = ''
-            vault write "auth/approle/role/${approleName}" "@${approle}"
-            vault policy write "${approleName}" "${policy}"
+            "$VAULT_BIN" write "auth/approle/role/${approleName}" "@${approle}"
+            "$VAULT_BIN" policy write "${approleName}" "${policy}"
           '';
 
         in ''
@@ -223,6 +223,7 @@
         lib.concatMapStringsSep "\n" writeApprole allApproleParams;
     in writeShellScriptBin "vault-push-approles" ''
       set -euo pipefail
+      export VAULT_BIN="${lib.getExe vault}"
       export PATH=$PATH''${PATH:+':'}'${lib.makeBinPath [ jq vault coreutils bash ]}'
       ${writeAllApproles}
     '';

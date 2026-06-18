@@ -23,7 +23,7 @@ in
 
   set +e
   # Log into Vault using credentials from environmentFile
-  until vaultOutput="$(vault write -format=json auth/approle/login role_id="$VAULT_ROLE_ID" secret_id=- <<< "$VAULT_SECRET_ID")"; do
+  until vaultOutput="$("$VAULT_BIN" write -format=json auth/approle/login role_id="$VAULT_ROLE_ID" secret_id=- <<< "$VAULT_SECRET_ID")"; do
     echo "Failed to login into Vault, retrying"
     sleep 5
     [[ counter -eq $max_retry ]] && echo "Failed to login into Vault" && exit 1
@@ -35,7 +35,7 @@ in
   export VAULT_TOKEN
 
 '' + optionalString (secretsKey != null) ''
-  json_dump="$(vault kv get -format=json "${cfg.vaultPrefix}/${name}/${secretsKey}" || true)"
+  json_dump="$("$VAULT_BIN" kv get -format=json "${cfg.vaultPrefix}/${name}/${secretsKey}" || true)"
   if [[ -n "$json_dump" ]]; then
     echo "Found secrets at ${cfg.vaultPrefix}/${name}/${secretsKey}" >&2
     jq --raw-output0 '.data.data | to_entries | .[] | "name=" + (.key | @sh) + ";value=" + (if (.value | type) == "string" then (.value | @sh) else (.value | @json | @sh) end)' <<< "$json_dump" |
@@ -45,7 +45,7 @@ in
       done
   fi
 '' + optionalString (environmentKey != null) ''
-  json_dump="$(vault kv get -format=json "${cfg.vaultPrefix}/${name}/${environmentKey}" || true)"
+  json_dump="$("$VAULT_BIN" kv get -format=json "${cfg.vaultPrefix}/${name}/${environmentKey}" || true)"
   if [[ -n "$json_dump" ]]; then
 '' + (if quoteEnvironmentValues then ''
       jq -r '.data.data | to_entries[] | "${optionalString (environmentVariableNamePrefix != null) "${toUpper environmentVariableNamePrefix}_"}\(.key)=\"\(.value)\""' <<< "$json_dump" > "${secretsPath}/environment"
